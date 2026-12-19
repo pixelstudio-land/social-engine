@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -108,6 +109,26 @@ function main() {
       path.join(WRAPPED_DIR, file),
       path.join(ROOT, 'assets', 'meuzapwrapped', 'creatives', file),
     );
+  }
+
+  // 4. Clipe instrumental opcional de 7,5s para Reels do Aposento Alto (via ffmpeg)
+  const ambientSrc = path.join(APOSENTO_DIR, 'audio', 'graca_e_descanso.mp3');
+  const ambientOut = path.join(ROOT, 'assets', 'aposento-alto', 'ambient.mp3');
+  if (fs.existsSync(ambientSrc)) {
+    try {
+      const pyBin = process.platform === 'win32' ? 'python' : 'python3';
+      execFileSync(pyBin, [
+        '-c',
+        'import shutil, subprocess, sys; '
+        + 'ff = shutil.which("ffmpeg") or __import__("imageio_ffmpeg").get_ffmpeg_exe(); '
+        + 'subprocess.check_call([ff,"-y","-hide_banner","-loglevel","error","-ss","25","-t","7.5","-i",sys.argv[1],"-vn","-map_metadata","-1","-af","afade=t=in:st=0:d=0.8,afade=t=out:st=6.1:d=1.4","-b:a","128k","-ar","44100","-ac","2",sys.argv[2]])',
+        ambientSrc,
+        ambientOut,
+      ], { stdio: 'inherit' });
+      console.log(`  OK  assets/aposento-alto/ambient.mp3 (${(fs.statSync(ambientOut).size / 1024).toFixed(1)} KB)`);
+    } catch {
+      console.log('  INFO ambient.mp3 não atualizado (ffmpeg indisponível neste ambiente).');
+    }
   }
 
   console.log('\nAssets sincronizados! Agora o Social-Engine é 100% portátil (local + GitHub Actions).');

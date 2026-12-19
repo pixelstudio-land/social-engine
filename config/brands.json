@@ -13,6 +13,7 @@
         "assets/aposento-alto/photos/person_gratitude_nature.jpg"
       ],
       "logo": "assets/aposento-alto/logo_leao_header.png",
+      "ambientAudio": "assets/aposento-alto/ambient.mp3",
       "palette": {
         "bg": "#080C18",
         "accent": "#D4AF37",

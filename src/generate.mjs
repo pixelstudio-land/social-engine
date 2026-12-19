@@ -115,6 +115,7 @@ function main() {
 
   const history = loadHistory();
   const renderJobs = [];
+  const videoJobs = [];
   const manifest = { date: today, generatedAt: new Date().toISOString(), brands: [] };
 
   // ── 1. APOSENTO ALTO ──
@@ -127,6 +128,7 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
     const feedPath = path.join(dir, 'feed_4x5.png');
+    const reelPath = path.join(dir, 'reel_9x16.mp4');
 
     const jobBase = {
       style: 'sacred',
@@ -144,6 +146,14 @@ function main() {
     };
     renderJobs.push({ ...jobBase, output: storyPath, width: 1080, height: 1920 });
     renderJobs.push({ ...jobBase, output: feedPath, width: 1080, height: 1350 });
+    videoJobs.push({
+      input: storyPath,
+      output: reelPath,
+      audioPath: resolvePath(apCfg.ambientAudio || ''),
+      duration: 7.0,
+      fps: 30,
+      zoomEnd: 1.07,
+    });
 
     const igLink = buildUtm(apCfg.siteUrl, 'instagram', 'feed', today);
     const waLink = buildUtm(apCfg.siteUrl, 'whatsapp', 'status', today);
@@ -167,8 +177,10 @@ function main() {
       theme: v.ref,
       storyPath,
       feedPath,
+      reelPath,
       storyRel: `${today}/aposento-alto/story_9x16.png`,
       feedRel: `${today}/aposento-alto/feed_4x5.png`,
+      reelRel: `${today}/aposento-alto/reel_9x16.mp4`,
       captions,
       instagramEnv: apCfg.instagramEnv,
     });
@@ -186,6 +198,7 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
     const feedPath = path.join(dir, 'feed_4x5.png');
+    const reelPath = path.join(dir, 'reel_9x16.mp4');
 
     const jobBase = {
       style: 'sacred',
@@ -203,6 +216,14 @@ function main() {
     };
     renderJobs.push({ ...jobBase, output: storyPath, width: 1080, height: 1920 });
     renderJobs.push({ ...jobBase, output: feedPath, width: 1080, height: 1350 });
+    videoJobs.push({
+      input: storyPath,
+      output: reelPath,
+      audioPath: resolvePath(mpCfg.ambientAudio || ''),
+      duration: 7.0,
+      fps: 30,
+      zoomEnd: 1.07,
+    });
 
     const tradUrl = (src, med) => {
       const u = new URL(mpCfg.siteUrl);
@@ -232,8 +253,10 @@ function main() {
       theme: teaching.ref,
       storyPath,
       feedPath,
+      reelPath,
       storyRel: `${today}/morada-da-paz/story_9x16.png`,
       feedRel: `${today}/morada-da-paz/feed_4x5.png`,
+      reelRel: `${today}/morada-da-paz/reel_9x16.mp4`,
       captions,
       instagramEnv: mpCfg.instagramEnv,
     });
@@ -248,6 +271,7 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
     const feedPath = path.join(dir, 'feed_4x5.png');
+    const reelPath = path.join(dir, 'reel_9x16.mp4');
 
     const jobBase = {
       style: 'wrapped',
@@ -261,6 +285,14 @@ function main() {
     };
     renderJobs.push({ ...jobBase, output: storyPath, width: 1080, height: 1920 });
     renderJobs.push({ ...jobBase, output: feedPath, width: 1080, height: 1350 });
+    videoJobs.push({
+      input: storyPath,
+      output: reelPath,
+      audioPath: resolvePath(zwCfg.ambientAudio || ''),
+      duration: 6.5,
+      fps: 30,
+      zoomEnd: 1.06,
+    });
 
     const igLink = buildUtm(zwCfg.siteUrl, 'instagram', 'reels', today);
     const waLink = buildUtm(zwCfg.siteUrl, 'whatsapp', 'status', today);
@@ -284,8 +316,10 @@ function main() {
       theme: hook.headline,
       storyPath,
       feedPath,
+      reelPath,
       storyRel: `${today}/meuzapwrapped/story_9x16.png`,
       feedRel: `${today}/meuzapwrapped/feed_4x5.png`,
+      reelRel: `${today}/meuzapwrapped/reel_9x16.mp4`,
       captions,
       instagramEnv: zwCfg.instagramEnv,
     });
@@ -293,10 +327,25 @@ function main() {
 
   // Salva histórico + jobs e renderiza todas as 6 imagens em Pillow
   saveHistory(history);
+  const pyBin = getPythonBin();
   const jobsFile = path.join(outDayDir, '_render_jobs.json');
   fs.writeFileSync(jobsFile, JSON.stringify(renderJobs, null, 2), 'utf8');
-  execFileSync(getPythonBin(), [path.join(__dirname, 'render_cards.py'), jobsFile], { stdio: 'inherit' });
+  execFileSync(pyBin, [path.join(__dirname, 'render_cards.py'), jobsFile], { stdio: 'inherit' });
   fs.unlinkSync(jobsFile);
+
+  // Renderiza vídeos curtos 9:16 (MP4) para Reels, TikTok e YouTube Shorts
+  const vjobsFile = path.join(outDayDir, '_video_jobs.json');
+  fs.writeFileSync(vjobsFile, JSON.stringify(videoJobs, null, 2), 'utf8');
+  execFileSync(pyBin, [path.join(__dirname, 'render_video.py'), vjobsFile], { stdio: 'inherit' });
+  fs.unlinkSync(vjobsFile);
+
+  // Remove referência de reel caso ffmpeg não estivesse disponível
+  for (const b of manifest.brands) {
+    if (!fs.existsSync(b.reelPath)) {
+      delete b.reelPath;
+      delete b.reelRel;
+    }
+  }
 
   // Salva manifest.json + resumo + dashboard HTML local (output/latest.html)
   fs.writeFileSync(path.join(outDayDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
@@ -305,9 +354,9 @@ function main() {
   const resumoLines = [
     `# Pacote Diário de Posts — ${today}`,
     '',
-    ...manifest.brands.map((b) => `- [ ] **${b.name}** (${b.theme}) — \`${b.storyRel}\` | \`${b.feedRel}\` | [legendas](${b.id}/legendas.md)`),
+    ...manifest.brands.map((b) => `- [ ] **${b.name}** (${b.theme}) — \`${b.storyRel}\` | \`${b.feedRel}\`${b.reelRel ? ` | \`${b.reelRel}\`` : ''} | [legendas](${b.id}/legendas.md)`),
     '',
-    `Abra \`output/latest.html\` no navegador para visualizar os cards e copiar legendas em 1 clique.`,
+    `Abra \`output/latest.html\` no navegador para visualizar os cards/vídeos e copiar legendas em 1 clique.`,
   ];
   fs.writeFileSync(path.join(outDayDir, 'RESUMO_DO_DIA.md'), resumoLines.join('\n'), 'utf8');
 
@@ -320,12 +369,17 @@ function main() {
       <div class="img-row">
         <figure>
           <img src="${escapeHtml(b.storyRel)}" alt="Story 9:16 ${escapeHtml(b.name)}">
-          <figcaption>Story / Reels / TikTok / Status (1080×1920)</figcaption>
+          <figcaption>Story / Status PNG (1080×1920)</figcaption>
         </figure>
         <figure>
           <img src="${escapeHtml(b.feedRel)}" alt="Feed 4:5 ${escapeHtml(b.name)}">
-          <figcaption>Feed Instagram (1080×1350)</figcaption>
+          <figcaption>Feed Instagram PNG (1080×1350)</figcaption>
         </figure>
+        ${b.reelRel ? `
+        <figure>
+          <video src="${escapeHtml(b.reelRel)}" poster="${escapeHtml(b.storyRel)}" controls muted playsinline loop preload="metadata"></video>
+          <figcaption>Reels / TikTok / Shorts MP4 (1080×1920)</figcaption>
+        </figure>` : ''}
       </div>
       <div class="caps">
         ${Object.entries(b.captions).map(([net, text]) => `
@@ -354,10 +408,10 @@ function main() {
     .brand-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px; gap:12px; flex-wrap:wrap; }
     .brand-head h2 { margin:0; font-size:22px; color:#f0d060; }
     .brand-head span { font-size:13px; color:#a8b0bc; }
-    .img-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+    .img-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-bottom:18px; }
     @media (max-width:760px) { .img-row { grid-template-columns:1fr; } }
     figure { margin:0; background:#0d1016; border:1px solid #252b36; border-radius:10px; padding:12px; text-align:center; }
-    figure img { max-width:100%; max-height:460px; border-radius:6px; }
+    figure img, figure video { max-width:100%; max-height:460px; border-radius:6px; background:#000; }
     figcaption { margin-top:8px; font-size:12px; color:#99a2af; }
     .caps { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
     .cap-box { background:#0d1016; border:1px solid #252b36; border-radius:10px; padding:12px; }

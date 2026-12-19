@@ -30,7 +30,94 @@ if (!fs.existsSync(manifestPath)) {
 }
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-// ── 1. TELEGRAM BOT (envia cards + legendas pro celular -> WhatsApp Status / TikTok) ──
+function parseModes(raw) {
+  const fallback = ['reel', 'story'];
+  if (!raw) return fallback;
+  const list = (Array.isArray(raw) ? raw : String(raw).split(','))
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => ['feed', 'story', 'reel'].includes(x));
+  return list.length > 0 ? list : fallback;
+}
+
+function getInstagramAccountsForBrand(brand) {
+  const defaultModes = parseModes(process.env.IG_MODES);
+  const rawJson = (process.env.IG_ACCOUNTS_JSON || '').trim();
+  if (rawJson) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch {
+      throw new Error('IG_ACCOUNTS_JSON inválido (esperado array JSON).');
+    }
+    if (!Array.isArray(parsed)) {
+      throw new Error('IG_ACCOUNTS_JSON deve ser um array JSON de contas.');
+    }
+    return parsed
+      .filter((acc) => acc && acc.brand === brand.id && acc.userId && acc.token)
+      .map((acc, idx) => ({
+        label: String(acc.label || `${brand.id}-${idx + 1}`),
+        userId: String(acc.userId).trim(),
+        token: String(acc.token).trim(),
+        modes: parseModes(acc.modes || defaultModes),
+      }));
+  }
+
+  const userId = (process.env[brand.instagramEnv.userId] || '').trim();
+  const token = (process.env[brand.instagramEnv.token] || '').trim();
+  if (!userId || !token) return [];
+  return [{ label: brand.id, userId, token, modes: defaultModes }];
+}
+
+function sanitizeMetaError(errObj) {
+  const msg = errObj?.error?.message || errObj?.message || 'Erro desconhecido';
+  const code = errObj?.error?.code ? ` (code ${errObj.error.code})` : '';
+  return `${msg}${code}`;
+}
+
+async function waitForIgContainer(version, containerId, token, maxAttempts = 30, delayMs = 4000) {
+  for (let i = 0; i < maxAttempts; i++) {
+    const res = await fetch(
+      `https://graph.facebook.com/${version}/${containerId}?fields=status_code,status&access_token=${encodeURIComponent(token)}`,
+    );
+    const data = await res.json();
+    if (!res.ok) throw new Error(`Falha ao consultar status do vídeo: ${sanitizeMetaError(data)}`);
+    if (data.status_code === 'FINISHED') return true;
+    if (data.status_code === 'ERROR' || data.status_code === 'EXPIRED') {
+      throw new Error(`Processamento do Reel falhou (${data.status_code}): ${data.status || ''}`);
+    }
+    await new Promise((r) => setTimeout(r, delayMs));
+  }
+  throw new Error('Tempo limite aguardando processamento do Reel na Meta.');
+}
+
+async function publishIgContainer(version, userId, token, payload, waitProcessing = false) {
+  const cRes = await fetch(`https://graph.facebook.com/${version}/${userId}/media`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, access_token: token }),
+  });
+  const cJson = await cRes.json();
+  if (!cRes.ok || !cJson.id) {
+    throw new Error(`Container IG falhou: ${sanitizeMetaError(cJson)}`);
+  }
+
+  if (waitProcessing) {
+    await waitForIgContainer(version, cJson.id, token);
+  }
+
+  const pRes = await fetch(`https://graph.facebook.com/${version}/${userId}/media_publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ creation_id: cJson.id, access_token: token }),
+  });
+  const pJson = await pRes.json();
+  if (!pRes.ok) {
+    throw new Error(`Publicação IG falhou: ${sanitizeMetaError(pJson)}`);
+  }
+  return pJson.id;
+}
+
+// ── 1. TELEGRAM BOT (opcional — entrega no celular para postagem manual assistida) ──
 async function sendToTelegram(brand) {
   const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
@@ -39,19 +126,22 @@ async function sendToTelegram(brand) {
   const caption = `[${brand.name} — ${manifest.date}]\n\n${brand.captions.whatsapp}`.slice(0, 1020);
   if (!isPublish) return { dryRun: true, target: 'telegram', brand: brand.id };
 
+  const hasReel = brand.reelPath && fs.existsSync(brand.reelPath);
   const form = new FormData();
   form.append('chat_id', chatId);
   form.append('caption', caption);
-  const imgBuf = fs.readFileSync(brand.storyPath);
-  form.append('photo', new Blob([imgBuf], { type: 'image/png' }), path.basename(brand.storyPath));
-
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+  if (hasReel) {
+    form.append('video', new Blob([fs.readFileSync(brand.reelPath)], { type: 'video/mp4' }), path.basename(brand.reelPath));
+  } else {
+    form.append('photo', new Blob([fs.readFileSync(brand.storyPath)], { type: 'image/png' }), path.basename(brand.storyPath));
+  }
+  const endpoint = hasReel ? 'sendVideo' : 'sendPhoto';
+  const res = await fetch(`https://api.telegram.org/bot${token}/${endpoint}`, {
     method: 'POST',
     body: form,
   });
-  if (!res.ok) throw new Error(`Telegram HTTP ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
 
-  // Envia legenda completa de Instagram/TikTok em mensagem de texto separada
   const fullText = `INSTAGRAM:\n${brand.captions.instagram}\n\n---\nTIKTOK:\n${brand.captions.tiktok}`.slice(0, 4000);
   await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
@@ -61,67 +151,72 @@ async function sendToTelegram(brand) {
   return { ok: true, target: 'telegram', brand: brand.id };
 }
 
-// ── 2. INSTAGRAM BUSINESS (Meta Graph API oficial — multi-conta) ──
-async function publishToInstagram(brand) {
-  const userId = (process.env[brand.instagramEnv.userId] || '').trim();
-  const token = (process.env[brand.instagramEnv.token] || '').trim();
+// ── 2. INSTAGRAM BUSINESS (Meta Graph API oficial — 1 ou N contas por marca!) ──
+async function publishToInstagramAccount(brand, account) {
   const mediaBase = (process.env.PUBLIC_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
   const version = (process.env.META_GRAPH_VERSION || 'v21.0').trim();
-
-  if (!userId || !token || !mediaBase) {
-    return {
-      skipped: true,
-      reason: `Configure ${brand.instagramEnv.userId}, ${brand.instagramEnv.token} e PUBLIC_MEDIA_BASE_URL`,
-    };
+  if (!mediaBase) {
+    return { skipped: true, reason: 'Configure PUBLIC_MEDIA_BASE_URL' };
   }
 
   const feedUrl = `${mediaBase}/${brand.feedRel}`;
   const storyUrl = `${mediaBase}/${brand.storyRel}`;
-  if (!isPublish) return { dryRun: true, target: 'instagram', brand: brand.id, feedUrl, storyUrl };
+  const reelUrl = brand.reelRel ? `${mediaBase}/${brand.reelRel}` : '';
+  const activeModes = account.modes.filter((m) => (m === 'reel' ? Boolean(reelUrl) : true));
 
-  // Feed post (container -> publish)
-  const c1 = await fetch(`https://graph.facebook.com/${version}/${userId}/media`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      image_url: feedUrl,
-      caption: brand.captions.instagram,
-      access_token: token,
-    }),
-  });
-  const cj1 = await c1.json();
-  if (!c1.ok || !cj1.id) throw new Error(`IG container feed falhou: ${JSON.stringify(cj1)}`);
-
-  const p1 = await fetch(`https://graph.facebook.com/${version}/${userId}/media_publish`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ creation_id: cj1.id, access_token: token }),
-  });
-  const pj1 = await p1.json();
-  if (!p1.ok) throw new Error(`IG publish feed falhou: ${JSON.stringify(pj1)}`);
-
-  // Story (container -> publish)
-  const c2 = await fetch(`https://graph.facebook.com/${version}/${userId}/media`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      image_url: storyUrl,
-      media_type: 'STORIES',
-      access_token: token,
-    }),
-  });
-  const cj2 = await c2.json();
-  let storyPublished = false;
-  if (c2.ok && cj2.id) {
-    const p2 = await fetch(`https://graph.facebook.com/${version}/${userId}/media_publish`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ creation_id: cj2.id, access_token: token }),
-    });
-    storyPublished = p2.ok;
+  if (!isPublish) {
+    return {
+      dryRun: true,
+      info: `${account.label} [${activeModes.join(',')}]`,
+    };
   }
 
-  return { ok: true, target: 'instagram', brand: brand.id, feedId: pj1.id, storyPublished };
+  const published = [];
+  if (activeModes.includes('reel')) {
+    const id = await publishIgContainer(
+      version,
+      account.userId,
+      account.token,
+      {
+        media_type: 'REELS',
+        video_url: reelUrl,
+        caption: brand.captions.instagram,
+        share_to_feed: true,
+      },
+      true,
+    );
+    published.push(`reel:${id}`);
+  }
+
+  if (activeModes.includes('feed')) {
+    const id = await publishIgContainer(
+      version,
+      account.userId,
+      account.token,
+      {
+        image_url: feedUrl,
+        caption: brand.captions.instagram,
+      },
+      false,
+    );
+    published.push(`feed:${id}`);
+  }
+
+  if (activeModes.includes('story')) {
+    const id = await publishIgContainer(
+      version,
+      account.userId,
+      account.token,
+      {
+        image_url: storyUrl,
+        media_type: 'STORIES',
+      },
+      false,
+    );
+    published.push(`story:${id}`);
+  }
+
+  return { ok: true, info: `${account.label} → ${published.join(' | ')}` };
 }
 
 // ── 3. WEBHOOK OPCIONAL (Make / Zapier / n8n / Postiz) ──
@@ -146,20 +241,52 @@ async function sendWebhook() {
 async function main() {
   console.log(`Modo: ${isPublish ? 'PUBLICAÇÃO REAL' : 'DRY-RUN (simulação segura)'} — Data: ${manifest.date}`);
   const results = [];
+
   for (const brand of manifest.brands) {
     results.push({ brand: brand.id, channel: 'telegram', ...(await sendToTelegram(brand)) });
-    results.push({ brand: brand.id, channel: 'instagram', ...(await publishToInstagram(brand)) });
+
+    const igAccounts = getInstagramAccountsForBrand(brand);
+    if (igAccounts.length === 0) {
+      results.push({
+        brand: brand.id,
+        channel: 'instagram',
+        skipped: true,
+        reason: `Configure IG_ACCOUNTS_JSON ou ${brand.instagramEnv.userId}/${brand.instagramEnv.token} + PUBLIC_MEDIA_BASE_URL`,
+      });
+    } else {
+      for (const acc of igAccounts) {
+        try {
+          results.push({
+            brand: `${brand.id} (${acc.label})`,
+            channel: 'instagram',
+            ...(await publishToInstagramAccount(brand, acc)),
+          });
+        } catch (err) {
+          results.push({
+            brand: `${brand.id} (${acc.label})`,
+            channel: 'instagram',
+            error: true,
+            reason: err.message,
+          });
+        }
+      }
+    }
   }
+
   results.push({ brand: 'all', channel: 'webhook', ...(await sendWebhook()) });
   console.table(results.map((r) => ({
     brand: r.brand,
     channel: r.channel,
-    status: r.ok ? 'OK' : r.dryRun ? 'DRY_RUN' : 'SKIPPED',
-    info: r.reason || r.feedId || r.url || '',
+    status: r.ok ? 'OK' : r.dryRun ? 'DRY_RUN' : r.error ? 'ERROR' : 'SKIPPED',
+    info: r.info || r.reason || r.url || '',
   })));
+
+  if (results.some((r) => r.error)) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch((err) => {
-  console.error('Erro no publisher:', err);
+  console.error('Erro no publisher:', err.message);
   process.exit(1);
 });

@@ -20,17 +20,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Pillow & fonts
+      - name: Install Pillow, fonts & ffmpeg
         run: |
-          sudo apt-get update && sudo apt-get install -y fonts-dejavu fonts-liberation
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu fonts-liberation ffmpeg
           pip install pillow
-      - name: Generate daily posts
+      - name: Generate daily posts (PNG + MP4 Reels/Shorts)
         run: node src/generate.mjs
       - name: Publish configured accounts
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PUBLIC_MEDIA_BASE_URL: ${{ secrets.PUBLIC_MEDIA_BASE_URL }}
+          IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+          IG_MODES: ${{ secrets.IG_MODES }}
           IG_APOSENTO_USER_ID: ${{ secrets.IG_APOSENTO_USER_ID }}
           IG_APOSENTO_ACCESS_TOKEN: ${{ secrets.IG_APOSENTO_ACCESS_TOKEN }}
           IG_MORADA_USER_ID: ${{ secrets.IG_MORADA_USER_ID }}
@@ -39,6 +41,7 @@ jobs:
           IG_WRAPPED_ACCESS_TOKEN: ${{ secrets.IG_WRAPPED_ACCESS_TOKEN }}
           CUSTOM_PUBLISH_WEBHOOK_URL: ${{ secrets.CUSTOM_PUBLISH_WEBHOOK_URL }}
           CUSTOM_PUBLISH_WEBHOOK_SECRET: ${{ secrets.CUSTOM_PUBLISH_WEBHOOK_SECRET }}
+          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION }}
         run: node src/publish.mjs --publish
       - name: Save generated assets as artifact
         uses: actions/upload-artifact@v4
