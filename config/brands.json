@@ -1,0 +1,58 @@
+{
+  "timezone": "America/Sao_Paulo",
+  "brands": {
+    "aposento-alto": {
+      "enabled": true,
+      "name": "Aposento Alto",
+      "siteUrl": "https://aposentoalto.com.br/",
+      "sourceScript": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/script.js",
+      "photos": [
+        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/hero_sunrise_mountains.jpg",
+        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/nature_path_light.jpg",
+        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/devotional_bible_morning.jpg",
+        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/person_gratitude_nature.jpg"
+      ],
+      "logo": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/logo_leao_header.png",
+      "palette": {
+        "bg": "#080C18",
+        "accent": "#D4AF37",
+        "accentLight": "#F0D060",
+        "text": "#F5F2EB"
+      },
+      "instagramEnv": {
+        "userId": "IG_APOSENTO_USER_ID",
+        "token": "IG_APOSENTO_ACCESS_TOKEN"
+      },
+      "hashtags": "#aposentoalto #devocional #versiculododia #oracao #palavradedeus #pazemDeus #vidacrista"
+    },
+    "morada-da-paz": {
+      "enabled": true,
+      "name": "Morada da Paz",
+      "siteUrl": "https://aposentoalto.com.br/morada/",
+      "sourceTraditions": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/morada/traditions.js",
+      "imagesDir": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/morada/images",
+      "instagramEnv": {
+        "userId": "IG_MORADA_USER_ID",
+        "token": "IG_MORADA_ACCESS_TOKEN"
+      },
+      "hashtagsBase": "#moradadapaz #silencio #sabedoria #espiritualidade #pazinterior"
+    },
+    "meuzapwrapped": {
+      "enabled": true,
+      "name": "MeuZapWrapped",
+      "siteUrl": "https://zap.superweb.fun/",
+      "creativesDir": "C:/Users/Ashley 002/Downloads/Criativos_MeuZapWrapped",
+      "palette": {
+        "bg": "#11131A",
+        "accent": "#FF6B5A",
+        "accentLight": "#FF9E8F",
+        "text": "#FAF8F5"
+      },
+      "instagramEnv": {
+        "userId": "IG_WRAPPED_USER_ID",
+        "token": "IG_WRAPPED_ACCESS_TOKEN"
+      },
+      "hashtags": "#retrospectiva2026 #whatsapp #wrapped2026 #casal #amigos #humor #fimdeano"
+    }
+  }
+}

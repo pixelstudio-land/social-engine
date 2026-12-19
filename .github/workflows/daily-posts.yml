@@ -1,0 +1,45 @@
+name: Social-Engine Daily Posts
+
+on:
+  schedule:
+    # Todos os dias às 06:00 (Horário de Brasília / 09:00 UTC)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow & fonts
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu fonts-liberation
+          pip install pillow
+      - name: Generate daily posts
+        run: node src/generate.mjs
+      - name: Publish configured accounts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PUBLIC_MEDIA_BASE_URL: ${{ secrets.PUBLIC_MEDIA_BASE_URL }}
+          IG_APOSENTO_USER_ID: ${{ secrets.IG_APOSENTO_USER_ID }}
+          IG_APOSENTO_ACCESS_TOKEN: ${{ secrets.IG_APOSENTO_ACCESS_TOKEN }}
+          IG_MORADA_USER_ID: ${{ secrets.IG_MORADA_USER_ID }}
+          IG_MORADA_ACCESS_TOKEN: ${{ secrets.IG_MORADA_ACCESS_TOKEN }}
+          IG_WRAPPED_USER_ID: ${{ secrets.IG_WRAPPED_USER_ID }}
+          IG_WRAPPED_ACCESS_TOKEN: ${{ secrets.IG_WRAPPED_ACCESS_TOKEN }}
+          CUSTOM_PUBLISH_WEBHOOK_URL: ${{ secrets.CUSTOM_PUBLISH_WEBHOOK_URL }}
+          CUSTOM_PUBLISH_WEBHOOK_SECRET: ${{ secrets.CUSTOM_PUBLISH_WEBHOOK_SECRET }}
+        run: node src/publish.mjs --publish
+      - name: Save generated assets as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: posts-${{ github.run_id }}
+          path: output/
+          retention-days: 14

@@ -1,0 +1,16 @@
+{
+  "name": "pixel-social-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gerador e agendador interno multi-marca e multi-conta para Aposento Alto, Morada da Paz e MeuZapWrapped",
+  "scripts": {
+    "generate": "node src/generate.mjs",
+    "publish:dry": "node src/publish.mjs --dry-run",
+    "publish": "node src/publish.mjs --publish",
+    "daily": "node src/generate.mjs && node src/publish.mjs --publish"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
