@@ -37,26 +37,48 @@ function saveHistory(h) {
   fs.writeFileSync(HISTORY_PATH, JSON.stringify(h, null, 2), 'utf8');
 }
 
-function pickRotating(list, usedKeys, keyFn) {
-  const unused = list.filter((item) => !usedKeys.includes(keyFn(item)));
-  const pool = unused.length > 0 ? unused : list;
-  if (unused.length === 0) usedKeys.length = 0;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-  usedKeys.push(keyFn(chosen));
+function resolvePath(p) {
+  if (!p) return '';
+  return path.isAbsolute(p) ? p : path.resolve(ROOT, p);
+}
+
+function getLocalDayIndex(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function getPythonBin() {
+  if (process.env.PYTHON) return process.env.PYTHON;
+  return process.platform === 'win32' ? 'python' : 'python3';
+}
+
+function pickByIndex(list, idx, usedKeys, keyFn) {
+  const chosen = list[((idx % list.length) + list.length) % list.length];
+  const key = keyFn(chosen);
+  if (!usedKeys.includes(key)) usedKeys.push(key);
   if (usedKeys.length > 60) usedKeys.shift();
   return chosen;
 }
 
-function loadAposentoVerses(scriptPath) {
-  const src = fs.readFileSync(scriptPath, 'utf8');
-  const match = src.match(/const\s+VERSICULOS\s*=\s*(\[[\s\S]*?\n\]);/);
+function loadAposentoVerses(sourcePath) {
+  const fullPath = resolvePath(sourcePath);
+  const raw = fs.readFileSync(fullPath, 'utf8');
+  if (fullPath.toLowerCase().endsWith('.json')) {
+    return JSON.parse(raw);
+  }
+  const match = raw.match(/const\s+VERSICULOS\s*=\s*(\[[\s\S]*?\r?\n\]);/);
   if (!match) throw new Error('Não encontrei VERSICULOS em script.js');
   return vm.runInNewContext(match[1]);
 }
 
 function loadMoradaTraditions(tradPath) {
+  const fullPath = resolvePath(tradPath);
+  const raw = fs.readFileSync(fullPath, 'utf8');
+  if (fullPath.toLowerCase().endsWith('.json')) {
+    return JSON.parse(raw).filter((t) => !t.redirectUrl);
+  }
   const win = {};
-  vm.runInNewContext(fs.readFileSync(tradPath, 'utf8'), { window: win });
+  vm.runInNewContext(raw, { window: win });
   return (win.MORADA_TRADITIONS || []).filter((t) => !t.redirectUrl);
 }
 
@@ -87,6 +109,7 @@ function escapeHtml(s) {
 
 function main() {
   const today = getTodayIso(config.timezone);
+  const dayIndex = getLocalDayIndex(today);
   const outDayDir = path.join(ROOT, 'output', today);
   fs.mkdirSync(outDayDir, { recursive: true });
 
@@ -98,8 +121,8 @@ function main() {
   const apCfg = config.brands['aposento-alto'];
   if (apCfg?.enabled) {
     const verses = loadAposentoVerses(apCfg.sourceScript);
-    const v = pickRotating(verses, history.aposento, (x) => x.ref);
-    const photoPath = apCfg.photos[Math.floor(Date.now() / 86400000) % apCfg.photos.length];
+    const v = pickByIndex(verses, dayIndex, history.aposento, (x) => x.ref);
+    const photoPath = resolvePath(apCfg.photos[dayIndex % apCfg.photos.length]);
     const dir = path.join(outDayDir, 'aposento-alto');
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
@@ -114,7 +137,7 @@ function main() {
       greeting: 'Um lugar de encontro com Deus',
       domain: 'aposentoalto.com.br',
       photoPath,
-      logoPath: apCfg.logo,
+      logoPath: resolvePath(apCfg.logo),
       bgColor: apCfg.palette.bg,
       accentColor: apCfg.palette.accentLight,
       textColor: apCfg.palette.text,
@@ -151,14 +174,14 @@ function main() {
     });
   }
 
-  // ── 2. MORADA DA PAZ (rodízio justo entre as 8 tradições) ──
+  // ── 2. MORADA DA PAZ (rodízio justo e determinístico entre as 8 tradições) ──
   const mpCfg = config.brands['morada-da-paz'];
   if (mpCfg?.enabled) {
     const traditions = loadMoradaTraditions(mpCfg.sourceTraditions);
-    const dayIndex = Math.floor(Date.now() / 86400000) % traditions.length;
-    const t = traditions[dayIndex];
-    const teaching = pickRotating(t.teachings, history.morada, (x) => `${t.id}:${x.ref}:${x.text.slice(0, 20)}`);
-    const photoPath = path.join(mpCfg.imagesDir, `${t.id}.jpg`);
+    const t = traditions[dayIndex % traditions.length];
+    const cycleIdx = Math.floor(dayIndex / traditions.length);
+    const teaching = pickByIndex(t.teachings, cycleIdx, history.morada, (x) => `${t.id}:${x.ref}:${x.text.slice(0, 20)}`);
+    const photoPath = path.join(resolvePath(mpCfg.imagesDir), `${t.id}.jpg`);
     const dir = path.join(outDayDir, 'morada-da-paz');
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
@@ -219,8 +242,8 @@ function main() {
   // ── 3. MEUZAPWRAPPED ──
   const zwCfg = config.brands['meuzapwrapped'];
   if (zwCfg?.enabled) {
-    const hook = pickRotating(WRAPPED_HOOKS, history.wrapped, (x) => x.id);
-    const creativePath = path.join(zwCfg.creativesDir, hook.creative);
+    const hook = pickByIndex(WRAPPED_HOOKS, dayIndex, history.wrapped, (x) => x.id);
+    const creativePath = path.join(resolvePath(zwCfg.creativesDir), hook.creative);
     const dir = path.join(outDayDir, 'meuzapwrapped');
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
@@ -272,7 +295,7 @@ function main() {
   saveHistory(history);
   const jobsFile = path.join(outDayDir, '_render_jobs.json');
   fs.writeFileSync(jobsFile, JSON.stringify(renderJobs, null, 2), 'utf8');
-  execFileSync('python', [path.join(__dirname, 'render_cards.py'), jobsFile], { stdio: 'inherit' });
+  execFileSync(getPythonBin(), [path.join(__dirname, 'render_cards.py'), jobsFile], { stdio: 'inherit' });
   fs.unlinkSync(jobsFile);
 
   // Salva manifest.json + resumo + dashboard HTML local (output/latest.html)

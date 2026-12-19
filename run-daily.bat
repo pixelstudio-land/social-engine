@@ -1,5 +1,5 @@
 @echo off
-cd /d "C:\Projetos\Pixel\Social-Engine"
+cd /d "%~dp0"
 echo [%date% %time%] Gerando posts diarios...
 node src\generate.mjs
 if errorlevel 1 (

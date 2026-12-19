@@ -5,14 +5,14 @@
       "enabled": true,
       "name": "Aposento Alto",
       "siteUrl": "https://aposentoalto.com.br/",
-      "sourceScript": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/script.js",
+      "sourceScript": "assets/aposento-alto/versiculos.json",
       "photos": [
-        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/hero_sunrise_mountains.jpg",
-        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/nature_path_light.jpg",
-        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/devotional_bible_morning.jpg",
-        "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/person_gratitude_nature.jpg"
+        "assets/aposento-alto/photos/hero_sunrise_mountains.jpg",
+        "assets/aposento-alto/photos/nature_path_light.jpg",
+        "assets/aposento-alto/photos/devotional_bible_morning.jpg",
+        "assets/aposento-alto/photos/person_gratitude_nature.jpg"
       ],
-      "logo": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/images/logo_leao_header.png",
+      "logo": "assets/aposento-alto/logo_leao_header.png",
       "palette": {
         "bg": "#080C18",
         "accent": "#D4AF37",
@@ -29,8 +29,8 @@
       "enabled": true,
       "name": "Morada da Paz",
       "siteUrl": "https://aposentoalto.com.br/morada/",
-      "sourceTraditions": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/morada/traditions.js",
-      "imagesDir": "C:/Projetos/Pixel/Landing Pages/Aposento Alto/morada/images",
+      "sourceTraditions": "assets/morada-da-paz/traditions.json",
+      "imagesDir": "assets/morada-da-paz/images",
       "instagramEnv": {
         "userId": "IG_MORADA_USER_ID",
         "token": "IG_MORADA_ACCESS_TOKEN"
@@ -41,7 +41,7 @@
       "enabled": true,
       "name": "MeuZapWrapped",
       "siteUrl": "https://zap.superweb.fun/",
-      "creativesDir": "C:/Users/Ashley 002/Downloads/Criativos_MeuZapWrapped",
+      "creativesDir": "assets/meuzapwrapped/creatives",
       "palette": {
         "bg": "#11131A",
         "accent": "#FF6B5A",

@@ -1,0 +1,484 @@
+[
+  {
+    "id": "espiritismo",
+    "name": "Espiritismo",
+    "cardTag": "EVANGELHO & PRECE",
+    "greeting": "Muita paz e luz no seu caminho",
+    "theme": {
+      "bg": "#101822",
+      "bgCard": "#16202C",
+      "accent": "#9AB8CF",
+      "accentLight": "#C6D9E8",
+      "accentRgb": "154, 184, 207",
+      "secondary": "#1D2E40",
+      "text": "#F0F2F4",
+      "textSub": "#AEB9C4",
+      "muted": "#748391"
+    },
+    "teachings": [
+      {
+        "text": "Fora da caridade não há salvação.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XV",
+        "cat": "amor"
+      },
+      {
+        "text": "Reconhece-se o verdadeiro espírita pela sua transformação moral e pelos esforços que emprega para domar suas más inclinações.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XVII",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Amai-vos uns aos outros: eis toda a lei, lei divina mediante a qual Deus governa os mundos.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XI",
+        "cat": "amor"
+      },
+      {
+        "text": "A prece é um ato de adoração. Orar a Deus é pensar Nele; é aproximar-se Dele; é pôr-se em comunicação com Ele.",
+        "ref": "Allan Kardec — O Livro dos Espíritos, Q. 658",
+        "cat": "paz"
+      },
+      {
+        "text": "Não há fé inabalável senão aquela que pode encarar a razão face a face, em todas as épocas da humanidade.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XIX",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Benevolência para com todos, indulgência para as imperfeições dos outros e perdão das ofensas.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XIII",
+        "cat": "amor"
+      },
+      {
+        "text": "A paciência é também uma caridade, e deveis praticar a lei da caridade ensinada pelo Cristo.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. IX",
+        "cat": "paz"
+      },
+      {
+        "text": "A resignação é o consentimento do coração; jamais confundas resignação com fraqueza.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. V",
+        "cat": "forca"
+      },
+      {
+        "text": "Cada um recebe o consolo segundo a sinceridade da sua prece e o esforço no próprio progresso.",
+        "ref": "Allan Kardec — O Evangelho Segundo o Espiritismo, Cap. XXVII",
+        "cat": "cura"
+      },
+      {
+        "text": "Nascer, morrer, renascer ainda e progredir sem cessar, tal é a lei.",
+        "ref": "Allan Kardec — Síntese da Doutrina Espírita",
+        "cat": "sabedoria"
+      }
+    ]
+  },
+  {
+    "id": "umbanda",
+    "name": "Umbanda",
+    "cardTag": "CARIDADE & AXÉ",
+    "greeting": "Saravá — paz, luz e caminhos abertos",
+    "theme": {
+      "bg": "#0E1C16",
+      "bgCard": "#14261E",
+      "accent": "#C4A45B",
+      "accentLight": "#DEC582",
+      "accentRgb": "196, 164, 91",
+      "secondary": "#1D372C",
+      "text": "#F2F0E8",
+      "textSub": "#B4BCB0",
+      "muted": "#768478"
+    },
+    "teachings": [
+      {
+        "text": "Caridade é estender a mão sem perguntar quem é, sem cobrar retorno e sem julgar o passo de ninguém.",
+        "ref": "Fundamento da Umbanda — Sabedoria da Tradição",
+        "cat": "amor"
+      },
+      {
+        "text": "Na paz de Oxalá, o coração agitado encontra descanso e aprende a respeitar o tempo sagrado de todas as coisas.",
+        "ref": "Sabedoria da Tradição — Paz e Equilíbrio",
+        "cat": "paz"
+      },
+      {
+        "text": "Quem caminha com fé, humildade e verdade nunca caminha desamparado.",
+        "ref": "Sabedoria da Tradição — Fé e Caminhos",
+        "cat": "forca"
+      },
+      {
+        "text": "Assim como as águas de Iemanjá renovam a areia, permita que a serenidade lave o cansaço da sua mente.",
+        "ref": "Sabedoria da Tradição — Acolhimento",
+        "cat": "cura"
+      },
+      {
+        "text": "A sabedoria dos antigos nos ensina que ouvir com respeito vale mais do que falar com pressa.",
+        "ref": "Sabedoria da Tradição — Humildade",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Firmeza não é dureza: é permanecer no bem mesmo quando o vento sopra contrário.",
+        "ref": "Sabedoria da Tradição — Equilíbrio",
+        "cat": "forca"
+      },
+      {
+        "text": "Agradecer pelo pouco que se tem prepara o terreno para acolher com sabedoria o que há de vir.",
+        "ref": "Sabedoria da Tradição — Gratidão",
+        "cat": "amor"
+      },
+      {
+        "text": "Respeitar cada folha, cada água e cada ser vivo é honrar a força criadora que habita o universo.",
+        "ref": "Sabedoria da Tradição — Natureza",
+        "cat": "paz"
+      }
+    ]
+  },
+  {
+    "id": "candomble",
+    "name": "Candomblé",
+    "cardTag": "SABEDORIA & ÀṢẸ",
+    "greeting": "Que seu Orí esteja em paz e equilíbrio",
+    "theme": {
+      "bg": "#161110",
+      "bgCard": "#201917",
+      "accent": "#C89252",
+      "accentLight": "#E0B57E",
+      "accentRgb": "200, 146, 82",
+      "secondary": "#36271F",
+      "text": "#F3ECE2",
+      "textSub": "#C0B4A6",
+      "muted": "#857869"
+    },
+    "teachings": [
+      {
+        "text": "Sùúrù ni baba ìwà — a paciência é a mãe do bom caráter.",
+        "ref": "Provérbio Tradicional Yorubá",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Ìwà-Pẹ̀lẹ́: o caráter gentil e íntegro é a riqueza mais duradoura de um ser humano.",
+        "ref": "Conceito Tradicional Yorubá",
+        "cat": "amor"
+      },
+      {
+        "text": "Nenhum Òrìṣà abençoa sem o consentimento do próprio Orí — cuide da paz da sua consciência.",
+        "ref": "Sabedoria Ancestral Yorubá",
+        "cat": "paz"
+      },
+      {
+        "text": "A sabedoria de quem veio antes é lanterna para quem caminha hoje.",
+        "ref": "Sabedoria Ancestral — Respeito aos Mais Velhos",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Quem planta cuidado e respeito em comunidade nunca fica sem abrigo na tempestade.",
+        "ref": "Sabedoria Tradicional Comunitária",
+        "cat": "amor"
+      },
+      {
+        "text": "O silêncio antes da decisão evita a palavra que não se pode recolher.",
+        "ref": "Sabedoria Ancestral Yorubá",
+        "cat": "forca"
+      },
+      {
+        "text": "Cuidar da saúde do corpo, da mente e das palavras é honrar a força vital que habita em nós.",
+        "ref": "Sabedoria Ancestral — Equilíbrio e Cura",
+        "cat": "cura"
+      }
+    ]
+  },
+  {
+    "id": "judaismo",
+    "name": "Judaísmo",
+    "cardTag": "SHALOM & SABEDORIA",
+    "greeting": "Shalom — paz sobre sua casa",
+    "theme": {
+      "bg": "#101726",
+      "bgCard": "#172033",
+      "accent": "#BFA97A",
+      "accentLight": "#DCD0AC",
+      "accentRgb": "191, 169, 122",
+      "secondary": "#1E2E4A",
+      "text": "#F2F0EA",
+      "textSub": "#B3B8C4",
+      "muted": "#778196"
+    },
+    "teachings": [
+      {
+        "text": "Se eu não for por mim, quem será por mim? Mas se eu for apenas por mim, o que sou eu? E se não for agora, quando?",
+        "ref": "Hilel — Pirkei Avot 1:14",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Quem é sábio? Aquele que aprende com todas as pessoas.",
+        "ref": "Ben Zoma — Pirkei Avot 4:1",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Não cabe a ti terminar a obra, mas tampouco és livre para desistir dela.",
+        "ref": "Rabi Tarfon — Pirkei Avot 2:16",
+        "cat": "forca"
+      },
+      {
+        "text": "Que o Eterno te abençoe e te guarde; faça resplandecer a Sua face sobre ti e te conceda paz (Shalom).",
+        "ref": "Bamidbar (Números) 6:24-26",
+        "cat": "paz"
+      },
+      {
+        "text": "Elevo os meus olhos para os montes: de onde virá o meu auxílio? O meu auxílio vem do Eterno.",
+        "ref": "Tehilim (Salmo) 121:1-2",
+        "cat": "forca"
+      },
+      {
+        "text": "Cura-me, ó Eterno, e serei curado; salva-me e serei salvo.",
+        "ref": "Yirmiyahu (Jeremias) 17:14",
+        "cat": "cura"
+      },
+      {
+        "text": "Aquele que preserva uma única vida é considerado como se tivesse preservado um mundo inteiro.",
+        "ref": "Mishná Sanhedrin 4:5",
+        "cat": "amor"
+      },
+      {
+        "text": "O Eterno é o meu pastor; nada me faltará. Faz-me repousar em pastos verdejantes e conduz-me às águas tranquilas.",
+        "ref": "Tehilim (Salmo) 23:1-2",
+        "cat": "paz"
+      }
+    ]
+  },
+  {
+    "id": "islamismo",
+    "name": "Islamismo",
+    "cardTag": "ALCORÃO & DHIKR",
+    "greeting": "Assalamu Alaikum — que a paz esteja com você",
+    "theme": {
+      "bg": "#0C1F1A",
+      "bgCard": "#122923",
+      "accent": "#97B8A5",
+      "accentLight": "#C5D8CB",
+      "accentRgb": "151, 184, 165",
+      "secondary": "#1B3C33",
+      "text": "#F0F2EE",
+      "textSub": "#AAB9B0",
+      "muted": "#6F8278"
+    },
+    "teachings": [
+      {
+        "text": "Em verdade, com a dificuldade vem a facilidade. Em verdade, com a dificuldade vem a facilidade.",
+        "ref": "Alcorão Sagrado — Ash-Sharh 94:5-6",
+        "cat": "forca"
+      },
+      {
+        "text": "Certamente, na lembrança de Allah os corações encontram tranquilidade.",
+        "ref": "Alcorão Sagrado — Ar-Ra’d 13:28",
+        "cat": "paz"
+      },
+      {
+        "text": "Allah não impõe a nenhuma alma um fardo maior do que ela pode suportar.",
+        "ref": "Alcorão Sagrado — Al-Baqarah 2:286",
+        "cat": "forca"
+      },
+      {
+        "text": "Lembrai-vos de Mim, que Eu Me lembrarei de vós; sede gratos a Mim e não negueis as Minhas graças.",
+        "ref": "Alcorão Sagrado — Al-Baqarah 2:152",
+        "cat": "amor"
+      },
+      {
+        "text": "Se fordes gratos, certamente vos aumentarei as bênçãos.",
+        "ref": "Alcorão Sagrado — Ibrahim 14:7",
+        "cat": "amor"
+      },
+      {
+        "text": "Ó Senhor meu, aumenta-me em conhecimento!",
+        "ref": "Alcorão Sagrado — Ta-Ha 20:114",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Allah é a Luz dos céus e da terra.",
+        "ref": "Alcorão Sagrado — An-Nur 24:35",
+        "cat": "paz"
+      },
+      {
+        "text": "E quando eu adoeço, é Ele quem me cura.",
+        "ref": "Alcorão Sagrado — Ash-Shu’ara 26:80",
+        "cat": "cura"
+      },
+      {
+        "text": "Certamente Allah está com os pacientes.",
+        "ref": "Alcorão Sagrado — Al-Baqarah 2:153",
+        "cat": "forca"
+      }
+    ]
+  },
+  {
+    "id": "budismo",
+    "name": "Budismo",
+    "cardTag": "DHARMA & ATENÇÃO PLENA",
+    "greeting": "Que você esteja bem, livre de aflição e em paz",
+    "theme": {
+      "bg": "#1A1511",
+      "bgCard": "#241D18",
+      "accent": "#C9965C",
+      "accentLight": "#E0BA8B",
+      "accentRgb": "201, 150, 92",
+      "secondary": "#3A2C20",
+      "text": "#F3ECE4",
+      "textSub": "#BFB3A5",
+      "muted": "#85796B"
+    },
+    "teachings": [
+      {
+        "text": "O ódio jamais cessa pelo ódio; o ódio cessa apenas pelo amor. Esta é uma lei eterna.",
+        "ref": "Dhammapada, verso 5",
+        "cat": "amor"
+      },
+      {
+        "text": "Vencer a si mesmo é uma vitória muito maior do que vencer mil batalhas contra milhares de pessoas.",
+        "ref": "Dhammapada, verso 103",
+        "cat": "forca"
+      },
+      {
+        "text": "Evitar o mal, cultivar o bem e purificar a própria mente: este é o ensinamento dos despertos.",
+        "ref": "Dhammapada, verso 183",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "A saúde é o maior ganho; o contentamento é a maior riqueza; a confiança é o melhor parentesco.",
+        "ref": "Dhammapada, verso 204",
+        "cat": "cura"
+      },
+      {
+        "text": "Que todos os seres sejam felizes e estejam em segurança; que todos tenham corações serenos.",
+        "ref": "Karaniya Metta Sutta",
+        "cat": "paz"
+      },
+      {
+        "text": "A mente precede todas as coisas; ela é o principal guia de nossas palavras e ações.",
+        "ref": "Dhammapada, verso 1",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Vença a ira com serenidade; vença a escassez com generosidade; vença a mentira com verdade.",
+        "ref": "Dhammapada, verso 223",
+        "cat": "forca"
+      },
+      {
+        "text": "O contentamento sereno floresce quando deixamos de lutar contra o instante presente.",
+        "ref": "Sabedoria Contemplativa — Tradição Budista",
+        "cat": "paz"
+      }
+    ]
+  },
+  {
+    "id": "hinduismo",
+    "name": "Hinduísmo",
+    "cardTag": "GITA & SHANTI",
+    "greeting": "Namastê — que a paz habite em você",
+    "theme": {
+      "bg": "#1D1114",
+      "bgCard": "#28181C",
+      "accent": "#CE8C64",
+      "accentLight": "#E5B291",
+      "accentRgb": "206, 140, 100",
+      "secondary": "#42222B",
+      "text": "#F5EDE8",
+      "textSub": "#C5B0A8",
+      "muted": "#8A736D"
+    },
+    "teachings": [
+      {
+        "text": "Tens direito apenas à ação, jamais aos seus frutos. Não ajas movido pelo apego ao resultado, nem caias na inércia.",
+        "ref": "Bhagavad Gita 2:47",
+        "cat": "forca"
+      },
+      {
+        "text": "A equanimidade da mente diante do sucesso e do fracasso é a própria essência do Yoga.",
+        "ref": "Bhagavad Gita 2:48",
+        "cat": "paz"
+      },
+      {
+        "text": "Como o oceano permanece calmo mesmo recebendo rios que nele deságuam, assim é quem alcança a verdadeira paz.",
+        "ref": "Bhagavad Gita 2:70",
+        "cat": "paz"
+      },
+      {
+        "text": "Eleva a ti mesmo pela tua própria mente e não permitas que ela te abata; a mente pode ser tua melhor amiga.",
+        "ref": "Bhagavad Gita 6:5",
+        "cat": "forca"
+      },
+      {
+        "text": "Da irrealidade conduze-me à verdade; da escuridão conduze-me à luz; da morte conduze-me à imortalidade.",
+        "ref": "Brihadaranyaka Upanishad 1.3.28",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Fala a verdade e caminha conforme o dharma (retidão).",
+        "ref": "Taittiriya Upanishad 1.11.1",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Aquele que não perturba o mundo e não se deixa perturbar por ele, livre do medo e da ira, é profundamente querido.",
+        "ref": "Bhagavad Gita 12:15",
+        "cat": "amor"
+      },
+      {
+        "text": "Onde há firmeza interior e compaixão serena, nasce a verdadeira cura do espírito.",
+        "ref": "Sabedoria Contemplativa — Tradição Védica",
+        "cat": "cura"
+      }
+    ]
+  },
+  {
+    "id": "espiritualidade",
+    "name": "Espiritualidade Livre",
+    "cardTag": "PAUSA & PRESENÇA",
+    "greeting": "Respire fundo — este é o seu tempo de pausa",
+    "theme": {
+      "bg": "#14181D",
+      "bgCard": "#1B2027",
+      "accent": "#C4BDAE",
+      "accentLight": "#DFD8C8",
+      "accentRgb": "196, 189, 174",
+      "secondary": "#262E37",
+      "text": "#F2EEE6",
+      "textSub": "#B5AFA4",
+      "muted": "#7F7A70"
+    },
+    "teachings": [
+      {
+        "text": "Tens poder sobre a tua mente, não sobre os acontecimentos externos. Percebe isso e encontrarás força.",
+        "ref": "Marco Aurélio — Meditações",
+        "cat": "forca"
+      },
+      {
+        "text": "Sofremos mais na imaginação do que na realidade.",
+        "ref": "Sêneca — Cartas a Lucílio",
+        "cat": "paz"
+      },
+      {
+        "text": "A natureza não tem pressa e, ainda assim, tudo se realiza.",
+        "ref": "Lao Tsé — Tao Te Ching",
+        "cat": "paz"
+      },
+      {
+        "text": "Ontem eu era esperto e queria mudar o mundo. Hoje sou sábio e estou mudando a mim mesmo.",
+        "ref": "Rumi — Sabedoria Poética",
+        "cat": "sabedoria"
+      },
+      {
+        "text": "Não é o que te acontece, mas como reages ao que te acontece que importa.",
+        "ref": "Epicteto — Enchiridion",
+        "cat": "forca"
+      },
+      {
+        "text": "Viver de maneira simples, amar com coragem e ouvir com atenção são as bases de uma vida inteira.",
+        "ref": "Sabedoria Filosófica Universal",
+        "cat": "amor"
+      },
+      {
+        "text": "A gratidão transforma o que temos em suficiente.",
+        "ref": "Sabedoria Contemplativa Universal",
+        "cat": "cura"
+      },
+      {
+        "text": "A felicidade não é algo pronto; ela nasce das nossas próprias ações e do cuidado diário com os outros.",
+        "ref": "Sabedoria Humanista Contemporânea",
+        "cat": "amor"
+      }
+    ]
+  }
+]
