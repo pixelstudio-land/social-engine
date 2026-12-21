@@ -98,7 +98,7 @@ async function waitForIgContainer(apiBase, version, containerId, token, maxAttem
   throw new Error('Tempo limite aguardando processamento do Reel na Meta.');
 }
 
-async function publishIgContainer(apiBase, version, userId, token, payload, waitProcessing = false) {
+async function publishIgContainer(apiBase, version, userId, token, payload) {
   const cRes = await fetch(`${apiBase}/${version}/${userId}/media`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -109,20 +109,26 @@ async function publishIgContainer(apiBase, version, userId, token, payload, wait
     throw new Error(`Container IG falhou: ${sanitizeMetaError(cJson)}`);
   }
 
-  if (waitProcessing) {
-    await waitForIgContainer(apiBase, version, cJson.id, token);
-  }
+  // Aguarda processamento mesmo em imagens (Story/Feed), evitando erro 9007
+  await waitForIgContainer(apiBase, version, cJson.id, token);
 
-  const pRes = await fetch(`${apiBase}/${version}/${userId}/media_publish`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ creation_id: cJson.id, access_token: token }),
-  });
-  const pJson = await pRes.json();
-  if (!pRes.ok) {
-    throw new Error(`Publicação IG falhou: ${sanitizeMetaError(pJson)}`);
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const pRes = await fetch(`${apiBase}/${version}/${userId}/media_publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ creation_id: cJson.id, access_token: token }),
+    });
+    const pJson = await pRes.json();
+    if (pRes.ok) return pJson.id;
+    lastErr = sanitizeMetaError(pJson);
+    if (pJson?.error?.code === 9007 && attempt < 5) {
+      await new Promise((r) => setTimeout(r, 3000));
+      continue;
+    }
+    break;
   }
-  return pJson.id;
+  throw new Error(`Publicação IG falhou: ${lastErr}`);
 }
 
 // ── 1. TELEGRAM BOT (opcional — entrega no celular para postagem manual assistida) ──
@@ -183,49 +189,28 @@ async function publishToInstagramAccount(brand, account) {
 
   const published = [];
   if (activeModes.includes('reel')) {
-    const id = await publishIgContainer(
-      apiBase,
-      version,
-      account.userId,
-      account.token,
-      {
-        media_type: 'REELS',
-        video_url: reelUrl,
-        caption: brand.captions.instagram,
-        share_to_feed: true,
-      },
-      true,
-    );
+    const id = await publishIgContainer(apiBase, version, account.userId, account.token, {
+      media_type: 'REELS',
+      video_url: reelUrl,
+      caption: brand.captions.instagram,
+      share_to_feed: true,
+    });
     published.push(`reel:${id}`);
   }
 
   if (activeModes.includes('feed')) {
-    const id = await publishIgContainer(
-      apiBase,
-      version,
-      account.userId,
-      account.token,
-      {
-        image_url: feedUrl,
-        caption: brand.captions.instagram,
-      },
-      false,
-    );
+    const id = await publishIgContainer(apiBase, version, account.userId, account.token, {
+      image_url: feedUrl,
+      caption: brand.captions.instagram,
+    });
     published.push(`feed:${id}`);
   }
 
   if (activeModes.includes('story')) {
-    const id = await publishIgContainer(
-      apiBase,
-      version,
-      account.userId,
-      account.token,
-      {
-        image_url: storyUrl,
-        media_type: 'STORIES',
-      },
-      false,
-    );
+    const id = await publishIgContainer(apiBase, version, account.userId, account.token, {
+      image_url: storyUrl,
+      media_type: 'STORIES',
+    });
     published.push(`story:${id}`);
   }
 
