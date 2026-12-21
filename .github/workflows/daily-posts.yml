@@ -32,6 +32,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PUBLIC_MEDIA_BASE_URL: ${{ secrets.PUBLIC_MEDIA_BASE_URL }}
           IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+          IG_API_MODE: ${{ secrets.IG_API_MODE }}
           IG_MODES: ${{ secrets.IG_MODES }}
           IG_APOSENTO_USER_ID: ${{ secrets.IG_APOSENTO_USER_ID }}
           IG_APOSENTO_ACCESS_TOKEN: ${{ secrets.IG_APOSENTO_ACCESS_TOKEN }}

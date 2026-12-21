@@ -1,60 +1,52 @@
-# Guia Rápido: Conectar Várias Contas do Instagram (Custo Zero)
+# Guia Rápido: Conectar Contas do Instagram (Sem Página do Facebook)
 
-O `Social-Engine` já gera **todos os dias**:
-- `story_9x16.png` (1080×1920 — Stories)
-- `feed_4x5.png` (1080×1350 — Feed)
-- `reel_9x16.mp4` (1080×1920, vídeo 6,5–7s com zoom suave — **Reels, TikTok e YouTube Shorts**)
+O `Social-Engine` usa a API oficial **Instagram API with Instagram Login** (`graph.instagram.com`):
+- **Não precisa criar Página do Facebook.**
+- Basta cada conta do Instagram ser **Profissional (Criador ou Empresa)** e **Pública**.
+- Gera tokens de **60 dias** direto pelo painel da Meta (perfeito para validar rápido sem burocracia).
 
-Você pode conectar **1 ou quantas contas de Instagram quiser** usando a API oficial da Meta — sem pagar mensalidade de SaaS e sem risco de bloqueio.
+*(Se no futuro quiser tokens que não expiram via Business Manager, o `publish.mjs` também continua aceitando tokens `EAA...` de Página do Facebook automaticamente.)*
 
 ---
 
-## Passo 1 — Preparar cada conta do Instagram (1 vez por conta)
-1. No app do Instagram, vá em **Configurações → Tipo de conta e ferramentas → Mudar para conta profissional** (escolha **Criador de conteúdo** ou **Empresa**).
-2. Vincule cada conta do Instagram a uma **Página do Facebook** sua (pode ser 1 Página simples para cada marca/conta).
-
-## Passo 2 — Criar 1 único app grátis na Meta
+## Passo 1 — Criar 1 único app grátis na Meta
 1. Acesse `https://developers.facebook.com/apps/` → **Criar app**.
-2. Escolha **Outro → Empresa (Business)** e dê o nome `Pixel Social-Engine`.
-3. Em **Adicionar produtos**, ative **Instagram Graph API** (ou **Facebook Login for Business**).
+2. Em caso de uso, escolha **Gerenciar mensagens e conteúdo no Instagram** *(ou **Outro → Empresa** e adicione o produto **Instagram**)* e dê o nome `Pixel Social-Engine`.
 
-## Passo 3 — Pegar `userId` e `token` de cada conta
-1. No **Graph API Explorer** (`https://developers.facebook.com/tools/explorer/`):
-   - Selecione o app `Pixel Social-Engine`.
-   - Marque as permissões: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`.
-   - Clique em **Generate Access Token** e autorize as Páginas/contas de Instagram que você quer automatizar.
-2. Troque o token curto por um **token de longa duração** (60 dias, ou token de **System User** no Business Manager que não expira).
-3. Consulte no Graph API Explorer:
-   - `GET /me/accounts?fields=name,instagram_business_account`
-   - Copie o `id` dentro de `instagram_business_account` — esse é o **`userId`** daquela conta.
+## Passo 2 — Adicionar suas 3 contas como testadoras
+No painel esquerdo do app:
+1. Vá em **Funções do app → Funções** (ou **Instagram → API setup with Instagram login → Add account**).
+2. Em **Testadores do Instagram (Instagram Testers)**, adicione o `@` de cada conta:
+   - `Aposento Alto`
+   - `Morada da Paz`
+   - `MeuZapWrapped`
+3. Em **cada conta do Instagram** (app ou navegador), aceite o convite em:
+   - **Configurações → Permissões do site → Apps e sites → Convites de testador → Aceitar**.
 
-> **Nunca coloque tokens reais dentro de arquivos do código!** Eles entram somente no `.env` local (ignorado pelo Git) ou em **GitHub → Settings → Secrets and variables → Actions**.
+## Passo 3 — Gerar o `userId` e o `token` (1 clique por conta!)
+1. Volte ao painel do app → **Instagram → API setup with Instagram login**.
+2. Na lista das contas que aceitaram o convite, clique em **Generate token**, faça login na conta e permita o acesso.
+3. Copie:
+   - o **Instagram Account ID** (`userId`)
+   - o **Token** (começa com **`IG...`** — o `Social-Engine` detecta sozinho e usa `graph.instagram.com`!).
 
-## Passo 4 — Colar 1 ou várias contas no GitHub Secrets
-Você tem duas opções:
+> **Nunca cole tokens reais em arquivos do código ou no chat!** Eles vão somente no `.env` local ou em **GitHub → Settings → Secrets and variables → Actions**.
+
+## Passo 4 — Colar no GitHub Secrets
+Em **Settings → Secrets and variables → Actions** no repo `pixelstudio-land/social-engine`:
 
 ### Opção simples (1 conta por marca)
-Cadastre os secrets separados:
 - `IG_APOSENTO_USER_ID` e `IG_APOSENTO_ACCESS_TOKEN`
 - `IG_MORADA_USER_ID` e `IG_MORADA_ACCESS_TOKEN`
 - `IG_WRAPPED_USER_ID` e `IG_WRAPPED_ACCESS_TOKEN`
 
-### Opção multi-conta ilimitada (recomendada para várias contas!)
-Cadastre **um único secret** chamado `IG_ACCOUNTS_JSON` com todas as contas (1 linha):
+### Opção multi-conta ilimitada (2+ contas por marca)
+Cadastre um único secret `IG_ACCOUNTS_JSON` em 1 linha:
 ```json
-[{"label":"aposento-principal","brand":"aposento-alto","userId":"SEU_ID_1","token":"SEU_TOKEN_1","modes":["reel","story"]},{"label":"aposento-versiculos","brand":"aposento-alto","userId":"SEU_ID_2","token":"SEU_TOKEN_2","modes":["reel"]},{"label":"morada-principal","brand":"morada-da-paz","userId":"SEU_ID_3","token":"SEU_TOKEN_3","modes":["reel","story"]},{"label":"wrapped-principal","brand":"meuzapwrapped","userId":"SEU_ID_4","token":"SEU_TOKEN_4","modes":["reel","story"]}]
+[{"label":"aposento-1","brand":"aposento-alto","userId":"SEU_ID_1","token":"IG_TOKEN_1","modes":["reel","story"]},{"label":"morada-1","brand":"morada-da-paz","userId":"SEU_ID_2","token":"IG_TOKEN_2","modes":["reel","story"]},{"label":"wrapped-1","brand":"meuzapwrapped","userId":"SEU_ID_3","token":"IG_TOKEN_3","modes":["reel","story"]}]
 ```
-- `brand` aceita: `"aposento-alto"`, `"morada-da-paz"`, `"meuzapwrapped"`.
-- `modes` aceita qualquer combinação de `"reel"`, `"feed"`, `"story"`. (O padrão `["reel","story"]` evita postar a mesma frase duas vezes no Feed.)
 
-## Passo 5 — `PUBLIC_MEDIA_BASE_URL` (obrigatório para a Meta puxar a mídia)
-Os servidores da Meta precisam de um link HTTPS público onde o `.png` e o `.mp4` do dia possam ser lidos durante a publicação. Duas opções grátis:
-- **Cloudflare R2** (10 GB/mês grátis, URL pública direta) — ideal para vídeos MP4.
-- Ou um repositório público separado só de mídia (`social-media`) servido via **GitHub Pages** (`https://seu-user.github.io/social-media`).
-
-Cadastre essa URL base em `PUBLIC_MEDIA_BASE_URL` (sem barra no final).
-
-## Sobre TikTok e YouTube Shorts
-Os vídeos `reel_9x16.mp4` já saem prontos no formato **1080×1920 H.264 + AAC** exigido pelos dois!
-- **TikTok:** para postar público 100% automático pela API oficial, é preciso enviar seu app em `developers.tiktok.com` para auditoria (sem auditoria, a API publica apenas como privado/rascunho). Enquanto não aprova, baixe o `reel_9x16.mp4` nos *Artifacts* do GitHub Actions (ou ative o bot do Telegram opcional se quiser receber no celular).
-- **YouTube Shorts:** mesmo arquivo `reel_9x16.mp4`, aceita upload direto via Studio ou YouTube Data API v3.
+## Passo 5 — Link público para a Meta baixar os arquivos (`PUBLIC_MEDIA_BASE_URL`)
+A Meta precisa puxar o `.png`/`.mp4` do dia de uma URL HTTPS pública na hora de postar:
+- **Cloudflare R2** (10 GB/mês grátis) — ou um repo público separado servido via **GitHub Pages**.
+- Cadastre a URL base (sem barra no final) no secret `PUBLIC_MEDIA_BASE_URL`.

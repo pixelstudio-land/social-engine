@@ -58,6 +58,7 @@ function getInstagramAccountsForBrand(brand) {
         label: String(acc.label || `${brand.id}-${idx + 1}`),
         userId: String(acc.userId).trim(),
         token: String(acc.token).trim(),
+        api: acc.api ? String(acc.api).trim() : '',
         modes: parseModes(acc.modes || defaultModes),
       }));
   }
@@ -68,16 +69,23 @@ function getInstagramAccountsForBrand(brand) {
   return [{ label: brand.id, userId, token, modes: defaultModes }];
 }
 
+function resolveApiBase(account) {
+  const mode = String(account.api || process.env.IG_API_MODE || 'auto').trim().toLowerCase();
+  if (mode === 'instagram') return 'https://graph.instagram.com';
+  if (mode === 'facebook') return 'https://graph.facebook.com';
+  return account.token.startsWith('IG') ? 'https://graph.instagram.com' : 'https://graph.facebook.com';
+}
+
 function sanitizeMetaError(errObj) {
   const msg = errObj?.error?.message || errObj?.message || 'Erro desconhecido';
   const code = errObj?.error?.code ? ` (code ${errObj.error.code})` : '';
   return `${msg}${code}`;
 }
 
-async function waitForIgContainer(version, containerId, token, maxAttempts = 30, delayMs = 4000) {
+async function waitForIgContainer(apiBase, version, containerId, token, maxAttempts = 30, delayMs = 4000) {
   for (let i = 0; i < maxAttempts; i++) {
     const res = await fetch(
-      `https://graph.facebook.com/${version}/${containerId}?fields=status_code,status&access_token=${encodeURIComponent(token)}`,
+      `${apiBase}/${version}/${containerId}?fields=status_code,status&access_token=${encodeURIComponent(token)}`,
     );
     const data = await res.json();
     if (!res.ok) throw new Error(`Falha ao consultar status do vídeo: ${sanitizeMetaError(data)}`);
@@ -90,8 +98,8 @@ async function waitForIgContainer(version, containerId, token, maxAttempts = 30,
   throw new Error('Tempo limite aguardando processamento do Reel na Meta.');
 }
 
-async function publishIgContainer(version, userId, token, payload, waitProcessing = false) {
-  const cRes = await fetch(`https://graph.facebook.com/${version}/${userId}/media`, {
+async function publishIgContainer(apiBase, version, userId, token, payload, waitProcessing = false) {
+  const cRes = await fetch(`${apiBase}/${version}/${userId}/media`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...payload, access_token: token }),
@@ -102,10 +110,10 @@ async function publishIgContainer(version, userId, token, payload, waitProcessin
   }
 
   if (waitProcessing) {
-    await waitForIgContainer(version, cJson.id, token);
+    await waitForIgContainer(apiBase, version, cJson.id, token);
   }
 
-  const pRes = await fetch(`https://graph.facebook.com/${version}/${userId}/media_publish`, {
+  const pRes = await fetch(`${apiBase}/${version}/${userId}/media_publish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ creation_id: cJson.id, access_token: token }),
@@ -154,7 +162,9 @@ async function sendToTelegram(brand) {
 // ── 2. INSTAGRAM BUSINESS (Meta Graph API oficial — 1 ou N contas por marca!) ──
 async function publishToInstagramAccount(brand, account) {
   const mediaBase = (process.env.PUBLIC_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
-  const version = (process.env.META_GRAPH_VERSION || 'v21.0').trim();
+  const version = (process.env.META_GRAPH_VERSION || 'v27.0').trim();
+  const apiBase = resolveApiBase(account);
+  const apiTag = apiBase.includes('instagram.com') ? 'ig-login' : 'fb-login';
   if (!mediaBase) {
     return { skipped: true, reason: 'Configure PUBLIC_MEDIA_BASE_URL' };
   }
@@ -167,13 +177,14 @@ async function publishToInstagramAccount(brand, account) {
   if (!isPublish) {
     return {
       dryRun: true,
-      info: `${account.label} [${activeModes.join(',')}]`,
+      info: `${account.label} (${apiTag}/${version}) [${activeModes.join(',')}]`,
     };
   }
 
   const published = [];
   if (activeModes.includes('reel')) {
     const id = await publishIgContainer(
+      apiBase,
       version,
       account.userId,
       account.token,
@@ -190,6 +201,7 @@ async function publishToInstagramAccount(brand, account) {
 
   if (activeModes.includes('feed')) {
     const id = await publishIgContainer(
+      apiBase,
       version,
       account.userId,
       account.token,
@@ -204,6 +216,7 @@ async function publishToInstagramAccount(brand, account) {
 
   if (activeModes.includes('story')) {
     const id = await publishIgContainer(
+      apiBase,
       version,
       account.userId,
       account.token,
@@ -216,7 +229,7 @@ async function publishToInstagramAccount(brand, account) {
     published.push(`story:${id}`);
   }
 
-  return { ok: true, info: `${account.label} → ${published.join(' | ')}` };
+  return { ok: true, info: `${account.label} (${apiTag}) → ${published.join(' | ')}` };
 }
 
 // ── 3. WEBHOOK OPCIONAL (Make / Zapier / n8n / Postiz) ──
