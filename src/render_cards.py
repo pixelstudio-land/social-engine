@@ -177,31 +177,42 @@ def render_sacred_card(job, out_path, width, height):
         font_pool = SERIF_ITALIC
     font_quote = find_font(font_pool, q_size)
     lines = wrap_text(draw, quote, font_quote, max_w)
-    line_h = int(q_size * 1.46)
+    line_h = int(q_size * 1.48)
     total_h = len(lines) * line_h
-    start_y = (height // 2) - (total_h // 2) + quote_center_offset
 
+    # Pré-mede referência para centralizar o conjunto inteiro (citação + filete + ref)
+    ref_text = unicodedata.normalize("NFC", job["ref"].upper())
+    font_ref = find_font(SANS_BOLD, 21 if is_story else 18)
+    ref_lines = wrap_text(draw, ref_text, font_ref, max_w)
+    rule_gap = 58 if is_story else 42
+    ref_gap = 32 if is_story else 26
+    ref_block_h = len(ref_lines) * (32 if is_story else 28)
+    full_block_h = total_h + rule_gap + ref_gap + ref_block_h
+
+    start_y = (height // 2) - (full_block_h // 2) + quote_center_offset
+    min_start_y = top_y + (260 if logo_path and os.path.exists(logo_path) else 155 if is_story else 115)
+    start_y = max(min_start_y, start_y)
+
+    # Usa o bbox real da última linha para nunca encostar descendentes no filete
+    last_bottom = start_y + total_h
     for i, line in enumerate(lines):
         bb = draw.textbbox((0, 0), line, font=font_quote)
         lw = bb[2] - bb[0]
         y = start_y + i * line_h
-        # Sombra sutil para legibilidade perfeita sobre qualquer foto
         draw.text((cx - lw / 2, y + 2), line, font=font_quote, fill=(0, 0, 0, 140))
         draw.text((cx - lw / 2, y), line, font=font_quote, fill=text_rgb + (255,))
+        last_bottom = y + bb[3]
 
-    # Filete + referência
-    rule_y = start_y + total_h + (42 if is_story else 32)
-    draw.line([(cx - 44, rule_y), (cx + 44, rule_y)], fill=accent_rgb + (190,), width=2)
+    # Filete + referência com respiro limpo
+    rule_y = last_bottom + (46 if is_story else 34)
+    draw.line([(cx - 46, rule_y), (cx + 46, rule_y)], fill=accent_rgb + (195,), width=2)
 
-    ref_text = unicodedata.normalize("NFC", job["ref"].upper())
-    font_ref = find_font(SANS_BOLD, 21 if is_story else 18)
-    ref_lines = wrap_text(draw, ref_text, font_ref, max_w)
-    ry = rule_y + 28
+    ry = rule_y + ref_gap
     for rline in ref_lines:
         bb = draw.textbbox((0, 0), rline, font=font_ref)
         rw = bb[2] - bb[0]
         draw.text((cx - rw / 2, ry), rline, font=font_ref, fill=accent_rgb + (250,))
-        ry += 30
+        ry += 32 if is_story else 28
 
     # Rodapé
     foot_y = height - (210 if is_story else 150)

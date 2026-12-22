@@ -32,6 +32,7 @@
       "siteUrl": "https://aposentoalto.com.br/morada/",
       "sourceTraditions": "assets/morada-da-paz/traditions.json",
       "imagesDir": "assets/morada-da-paz/images",
+      "ambientAudio": "assets/morada-da-paz/ambient.mp3",
       "instagramEnv": {
         "userId": "IG_MORADA_USER_ID",
         "token": "IG_MORADA_ACCESS_TOKEN"
@@ -43,6 +44,8 @@
       "name": "MeuZapWrapped",
       "siteUrl": "https://zap.superweb.fun/",
       "creativesDir": "assets/meuzapwrapped/creatives",
+      "ambientAudio": "assets/meuzapwrapped/ambient.mp3",
+      "expiresAfter": "2026-12-31",
       "palette": {
         "bg": "#11131A",
         "accent": "#FF6B5A",

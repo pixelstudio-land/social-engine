@@ -107,8 +107,53 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function getBrtHour(tz = 'America/Sao_Paulo') {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    hour: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+  return Number(parts.find((p) => p.type === 'hour').value) % 24;
+}
+
+function parseCliArgs() {
+  const out = { slot: '', brands: null };
+  for (const arg of process.argv.slice(2)) {
+    if (arg.startsWith('--slot=')) out.slot = arg.slice(7).trim().toLowerCase();
+    else if (arg.startsWith('--brands=')) {
+      const list = arg.slice(9).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (list.length > 0) out.brands = new Set(list);
+    }
+  }
+  return out;
+}
+
+const SLOTS = ['morning', 'lunch', 'afternoon', 'night'];
+
+function resolveSlot(requested, tz) {
+  if (SLOTS.includes(requested)) return requested;
+  const h = getBrtHour(tz);
+  if (h < 11) return 'morning';
+  if (h < 15) return 'lunch';
+  if (h < 19) return 'afternoon';
+  return 'night';
+}
+
+function isBrandActive(cfg, brandId, today, brandsFilter) {
+  if (!cfg?.enabled) return false;
+  if (brandsFilter && !brandsFilter.has(brandId)) return false;
+  if (cfg.expiresAfter && today > cfg.expiresAfter) {
+    console.log(`[${brandId}] Pausada automaticamente (expiresAfter=${cfg.expiresAfter}).`);
+    return false;
+  }
+  return true;
+}
+
 function main() {
+  const cli = parseCliArgs();
   const today = getTodayIso(config.timezone);
+  const slot = resolveSlot(cli.slot, config.timezone);
+  const slotIdx = SLOTS.indexOf(slot);
   const dayIndex = getLocalDayIndex(today);
   const outDayDir = path.join(ROOT, 'output', today);
   fs.mkdirSync(outDayDir, { recursive: true });
@@ -116,11 +161,11 @@ function main() {
   const history = loadHistory();
   const renderJobs = [];
   const videoJobs = [];
-  const manifest = { date: today, generatedAt: new Date().toISOString(), brands: [] };
+  const manifest = { date: today, slot, generatedAt: new Date().toISOString(), brands: [] };
 
   // ── 1. APOSENTO ALTO ──
   const apCfg = config.brands['aposento-alto'];
-  if (apCfg?.enabled) {
+  if (isBrandActive(apCfg, 'aposento-alto', today, cli.brands)) {
     const verses = loadAposentoVerses(apCfg.sourceScript);
     const v = pickByIndex(verses, dayIndex, history.aposento, (x) => x.ref);
     const photoPath = resolvePath(apCfg.photos[dayIndex % apCfg.photos.length]);
@@ -160,7 +205,7 @@ function main() {
     const ttLink = buildUtm(apCfg.siteUrl, 'tiktok', 'bio', today);
 
     const captions = {
-      instagram: `“${v.text}” (${v.ref})\n\nComece o seu dia em paz antes de abrir as notícias. No Aposento Alto você encontra versículo do dia, sala de oração com música serena, jornadas de 7 dias e diário espiritual — 100% gratuito e sem anúncios.\n\nLink na bio: ${igLink}\n\n${apCfg.hashtags}`,
+      instagram: `“${v.text}” (${v.ref})\n\nComece o seu dia em paz antes de abrir as notícias. No Aposento Alto você encontra versículo do dia, sala de oração com música serena, jornadas de 7 dias e diário espiritual — 100% gratuito e sem anúncios.\n\nSalve para reler quando o dia pesar · Envie para quem precisa de paz hoje.\n\nLink na bio: ${igLink}\n\n${apCfg.hashtags}`,
       whatsapp: `“${v.text}” (${v.ref})\n\nReserve 3 minutos em paz com Deus hoje no Aposento Alto (gratuito e sem anúncios):\n${waLink}`,
       tiktok: `“${v.text}” (${v.ref}) — Feche a correria por 3 minutos e entre na Sala de Oração.\nLink na bio: ${ttLink}\n${apCfg.hashtags}`,
     };
@@ -188,7 +233,7 @@ function main() {
 
   // ── 2. MORADA DA PAZ (rodízio justo e determinístico entre as 8 tradições) ──
   const mpCfg = config.brands['morada-da-paz'];
-  if (mpCfg?.enabled) {
+  if (isBrandActive(mpCfg, 'morada-da-paz', today, cli.brands)) {
     const traditions = loadMoradaTraditions(mpCfg.sourceTraditions);
     const t = traditions[dayIndex % traditions.length];
     const cycleIdx = Math.floor(dayIndex / traditions.length);
@@ -236,7 +281,7 @@ function main() {
 
     const hashtags = `${mpCfg.hashtagsBase} #${t.id}`;
     const captions = {
-      instagram: `“${teaching.text}”\n— ${teaching.ref}\n\n${t.greeting}. Na Morada da Paz, cada tradição mantém seus próprios termos, leituras e atmosfera — gratuito e sem anúncios.\n\nAcesse o espaço de ${t.name}: ${tradUrl('instagram', 'feed')}\n\n${hashtags}`,
+      instagram: `“${teaching.text}”\n— ${teaching.ref}\n\n${t.greeting}. Na Morada da Paz, cada tradição mantém seus próprios termos, leituras e atmosfera — gratuito e sem anúncios.\n\nSalve esta leitura · Compartilhe com quem busca silêncio e paz hoje.\n\nAcesse o espaço de ${t.name} (link na bio): ${tradUrl('instagram', 'feed')}\n\n${hashtags}`,
       whatsapp: `“${teaching.text}” (${teaching.ref})\n\n${t.greeting}. Conheça o espaço gratuito de ${t.name} na Morada da Paz:\n${tradUrl('whatsapp', 'status')}`,
       tiktok: `${t.name} — “${teaching.text}” (${teaching.ref}).\nAcesse na bio: ${tradUrl('tiktok', 'bio')}\n${hashtags}`,
     };
@@ -262,12 +307,15 @@ function main() {
     });
   }
 
-  // ── 3. MEUZAPWRAPPED ──
+  // ── 3. MEUZAPWRAPPED (sprint multi-slot até expiresAfter) ──
   const zwCfg = config.brands['meuzapwrapped'];
-  if (zwCfg?.enabled) {
-    const hook = pickByIndex(WRAPPED_HOOKS, dayIndex, history.wrapped, (x) => x.id);
+  if (isBrandActive(zwCfg, 'meuzapwrapped', today, cli.brands)) {
+    const hookIdx = dayIndex * SLOTS.length + Math.max(0, slotIdx);
+    const hook = pickByIndex(WRAPPED_HOOKS, hookIdx, history.wrapped, (x) => x.id);
     const creativePath = path.join(resolvePath(zwCfg.creativesDir), hook.creative);
-    const dir = path.join(outDayDir, 'meuzapwrapped');
+    const slotSub = slot === 'morning' ? '' : slot;
+    const dir = slotSub ? path.join(outDayDir, 'meuzapwrapped', slotSub) : path.join(outDayDir, 'meuzapwrapped');
+    const relPrefix = slotSub ? `${today}/meuzapwrapped/${slotSub}` : `${today}/meuzapwrapped`;
     fs.mkdirSync(dir, { recursive: true });
     const storyPath = path.join(dir, 'story_9x16.png');
     const feedPath = path.join(dir, 'feed_4x5.png');
@@ -286,43 +334,52 @@ function main() {
     renderJobs.push({ ...jobBase, output: storyPath, width: 1080, height: 1920 });
     renderJobs.push({ ...jobBase, output: feedPath, width: 1080, height: 1350 });
     videoJobs.push({
+      style: 'wrapped_kinetic',
       input: storyPath,
       output: reelPath,
+      tag: hook.tag,
+      headline: hook.headline,
+      accentColor: zwCfg.palette.accent,
       audioPath: resolvePath(zwCfg.ambientAudio || ''),
-      duration: 6.5,
       fps: 30,
-      zoomEnd: 1.06,
     });
 
-    const igLink = buildUtm(zwCfg.siteUrl, 'instagram', 'reels', today);
-    const waLink = buildUtm(zwCfg.siteUrl, 'whatsapp', 'status', today);
-    const ttLink = buildUtm(zwCfg.siteUrl, 'tiktok', 'foto', today);
+    const campaign = slotSub ? `${today}_${slotSub}` : today;
+    const igLink = buildUtm(zwCfg.siteUrl, 'instagram', 'reels', campaign);
+    const waLink = buildUtm(zwCfg.siteUrl, 'whatsapp', 'status', campaign);
+    const ttLink = buildUtm(zwCfg.siteUrl, 'tiktok', 'foto', campaign);
 
     const captions = {
-      instagram: `${hook.hook}\n\nGera seu card 9:16 GRÁTIS pros Stories — mostra quem fala mais, emojis, top 5 palavras, horário de pico, áudios e figurinhas. Tudo 100% no seu celular (nada sai do aparelho)!\nQuer tirar a marca + liberar temas e fotos? R$ 4,90 único.\n\nTesta aqui: ${igLink}\n\n${zwCfg.hashtags}`,
+      instagram: `${hook.hook}\n\nComenta "EU QUERO" aqui embaixo que eu te mando o link agora!\n\nGera seu card 9:16 GRÁTIS pros Stories — mostra quem fala mais, emojis, top 5 palavras, horário de pico, áudios e figurinhas. Tudo 100% no seu celular (zero login, nada sai do aparelho)!\nQuer tirar a marca + liberar temas e fotos? R$ 4,90 único.\n\nOu testa direto no link da bio: ${igLink}\n\n${zwCfg.hashtags}`,
       whatsapp: `${hook.hook}\nGera grátis aqui (100% no celular): ${waLink}`,
       tiktok: `${hook.hook} ${hook.subtitle}\nSuba com uma música em alta! Link na bio: ${ttLink}\n${zwCfg.hashtags}`,
     };
 
     fs.writeFileSync(
       path.join(dir, 'legendas.md'),
-      `# MeuZapWrapped — ${today}\n\n**Hook:** ${hook.headline}\n**Criativo base:** \`${hook.creative}\`\n\n## Instagram (Reels / Feed / Stories)\n\`\`\`text\n${captions.instagram}\n\`\`\`\n\n## WhatsApp Status / Grupos\n\`\`\`text\n${captions.whatsapp}\n\`\`\`\n\n## TikTok (Foto / Vídeo)\n\`\`\`text\n${captions.tiktok}\n\`\`\`\n`,
+      `# MeuZapWrapped — ${today} (${slot})\n\n**Hook:** ${hook.headline}\n**Criativo base:** \`${hook.creative}\`\n\n## Instagram (Reels / Feed / Stories)\n\`\`\`text\n${captions.instagram}\n\`\`\`\n\n## WhatsApp Status / Grupos\n\`\`\`text\n${captions.whatsapp}\n\`\`\`\n\n## TikTok (Foto / Vídeo)\n\`\`\`text\n${captions.tiktok}\n\`\`\`\n`,
       'utf8',
     );
 
     manifest.brands.push({
       id: 'meuzapwrapped',
       name: zwCfg.name,
-      theme: hook.headline,
+      theme: `${hook.headline} [${slot}]`,
       storyPath,
       feedPath,
       reelPath,
-      storyRel: `${today}/meuzapwrapped/story_9x16.png`,
-      feedRel: `${today}/meuzapwrapped/feed_4x5.png`,
-      reelRel: `${today}/meuzapwrapped/reel_9x16.mp4`,
+      storyRel: `${relPrefix}/story_9x16.png`,
+      feedRel: `${relPrefix}/feed_4x5.png`,
+      reelRel: `${relPrefix}/reel_9x16.mp4`,
       captions,
       instagramEnv: zwCfg.instagramEnv,
     });
+  }
+
+  if (manifest.brands.length === 0) {
+    fs.writeFileSync(path.join(ROOT, 'output', 'latest-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+    console.log(`Nenhuma marca ativa para day=${today} slot=${slot}.`);
+    return;
   }
 
   // Salva histórico + jobs e renderiza todas as 6 imagens em Pillow
